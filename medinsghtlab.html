@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>MedInsght Lab - Hemograma</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: #f4f9ff;
+    margin: 0;
+    padding: 20px;
+    color: #333;
+  }
+  h1 {
+    text-align: center;
+    color: #2a4d69;
+    margin-bottom: 20px;
+  }
+  .card {
+    background: #ffffff;
+    border: 1px solid #dce7f7;
+    border-radius: 12px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    margin-top: 0;
+    color: #1a3c57;
+    border-bottom: 1px solid #dce7f7;
+    padding-bottom: 6px;
+    font-size: 20px;
+  }
+  .input-group {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .input-group input {
+    width: 100px;
+    padding: 4px 6px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+  }
+  .result {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+  }
+  .ok { color: #2e8b57; font-weight: 600; }
+  .alert { color: #cc4444; font-weight: 600; }
+  .ref { font-size: 0.9em; font-style: italic; color: #555; }
+  button {
+    background: #1e3a8a;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+  footer {
+    text-align: center;
+    font-size: 0.9em;
+    margin-top: 20px;
+    font-style: italic;
+    color: #555;
+  }
+</style>
+</head>
+<body>
+<h1>MedInsght Lab - Hemograma</h1>
+
+<div class="card" id="eritrograma">
+  <h2>Eritrograma</h2>
+  <div class="input-group"><label>Hemácias:</label><input type="number" id="hemacias" placeholder="M/µL"></div>
+  <div class="input-group"><label>Hemoglobina:</label><input type="number" id="hemoglobina" placeholder="g/dL"></div>
+  <div class="input-group"><label>Hematócrito:</label><input type="number" id="hematocrito" placeholder="%"></div>
+  <div class="input-group"><label>VCM:</label><input type="number" id="vcm" placeholder="fL"></div>
+  <div class="input-group"><label>HCM:</label><input type="number" id="hcm" placeholder="pg"></div>
+  <div class="input-group"><label>CHCM:</label><input type="number" id="chcm" placeholder="g/dL"></div>
+  <div class="input-group"><label>RDW:</label><input type="number" id="rdw" placeholder="%"></div>
+</div>
+
+<div class="card" id="leucograma">
+  <h2>Leucograma</h2>
+  <div class="input-group"><label>Leucócitos:</label><input type="number" id="leucocitos" placeholder="/µL"></div>
+  <div class="input-group"><label>Bastonetes:</label><input type="number" id="bastonetes" placeholder="%"></div>
+  <div class="input-group"><label>Segmentados:</label><input type="number" id="segmentados" placeholder="%"></div>
+  <div class="input-group"><label>Eosinófilos:</label><input type="number" id="eosinofilos" placeholder="%"></div>
+  <div class="input-group"><label>Basófilos:</label><input type="number" id="basofilos" placeholder="%"></div>
+  <div class="input-group"><label>Linfócitos:</label><input type="number" id="linfocitos" placeholder="%"></div>
+  <div class="input-group"><label>Monócitos:</label><input type="number" id="monocitos" placeholder="%"></div>
+</div>
+
+<div class="card" id="plaquetas">
+  <h2>Plaquetas</h2>
+  <div class="input-group"><label>Plaquetas:</label><input type="number" id="plaquetas" placeholder="/µL"></div>
+  <div class="input-group"><label>Plaquetócrito:</label><input type="number" id="plaquetocrito" placeholder="%"></div>
+  <div class="input-group"><label>VPM:</label><input type="number" id="vpm" placeholder="fL"></div>
+</div>
+
+<button onclick="verResultado()">Ver Resultado</button>
+
+<div class="card" id="resultado" style="display:none;">
+  <h2>Resultado</h2>
+  <div id="output"></div>
+  <p class="ref">*Este teste é educativo e não substitui avaliação médica.</p>
+</div>
+
+<script>
+const referencias = {
+  hemacias: {min:4200000, max:5400000},
+  hemoglobina: {min:12, max:16},
+  hematocrito: {min:36, max:46},
+  vcm: {min:80, max:96},
+  hcm: {min:27, max:33},
+  chcm: {min:32, max:36},
+  rdw: {min:11, max:15},
+  leucocitos: {min:4000, max:11000},
+  bastonetes: {min:0, max:5},
+  segmentados: {min:40, max:70},
+  eosinofilos: {min:0, max:6},
+  basofilos: {min:0, max:2},
+  linfocitos: {min:20, max:45},
+  monocitos: {min:2, max:10},
+  plaquetas: {min:150000, max:450000},
+  plaquetocrito: {min:0.18, max:0.36},
+  vpm: {min:7, max:11}
+};
+
+function verResultado(){
+  let output = document.getElementById('output');
+  output.innerHTML = '';
+  document.getElementById('resultado').style.display = 'block';
+  for(let key in referencias){
+    let valor = parseFloat(document.getElementById(key).value);
+    let ref = referencias[key];
+    if(isNaN(valor)) continue;
+    let classe = (valor < ref.min || valor > ref.max)? 'alert' : 'ok';
+    output.innerHTML += `<div class='result'><span>${key.charAt(0).toUpperCase()+key.slice(1)}</span> <span class='${classe}'>${valor} (Ref: ${ref.min} - ${ref.max})</span></div>`;
+  }
+}
+</script>
+</body>
+</html>
+
